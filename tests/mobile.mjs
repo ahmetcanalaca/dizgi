@@ -50,6 +50,30 @@ Bu PDF tarayıcıda derlendi. Önizlemeyi kaydırırken kaynak dosyası değişm
 \section*{İkinci sayfa}
 Okumaya devam etmek için yukarı kaydırın.
 \end{document}`);
+  const assistant = page.locator('#ai-panel');
+  await page.locator('#open-ai').tap();
+  assert.ok(await assistant.isVisible());
+  assert.ok(!(await source.isVisible()));
+  await page.locator('#source-scope').selectOption('lines');
+  await page.locator('#source-first').fill('6');
+  await page.locator('#source-last').fill('7');
+  assert.match(await page.locator('#source-description').textContent(), /main\.tex · satır 6–7/);
+  await page.locator('#jump-source').tap();
+  assert.ok(await source.isVisible());
+  assert.ok(!(await assistant.isVisible()));
+  await page.locator('#mobile-ai').tap();
+  await page.locator('#source-scope').selectOption('selection');
+  assert.match(await page.locator('#source-description').textContent(), /main\.tex · satır 6–7/);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.locator('#provider').selectOption('browser-ai');
+  await page.locator('#qwen-model').selectOption('qwen2.5-0.5b');
+  assert.ok(await page.locator('#load-browser-model').isEnabled());
+  assert.ok(await page.locator('.assistant-inner').evaluate(element => element.scrollWidth <= element.clientWidth));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#close-ai').tap();
+  assert.ok(await source.isVisible());
+  assert.ok(await page.locator('#mobile-ai').isHidden());
   await page.locator('#compile').tap();
   await page.locator('#compile-status[data-state="ok"]').waitFor({ timeout: 125000 });
   assert.ok(await pdf.isVisible());
@@ -90,7 +114,7 @@ Okumaya devam etmek için yukarı kaydırın.
     await page.locator('[data-page="1"] canvas').waitFor();
     await page.screenshot({ path: join('test-results', 'mobile-preview.png'), scale: 'css' });
   }
-  console.log('Mobile editing, continuous touch scroll and isolated PDF pinch zoom passed.');
+  console.log('Mobile source/assistant switching, range navigation, touch scroll and PDF pinch zoom passed.');
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));

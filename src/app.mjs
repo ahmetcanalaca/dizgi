@@ -2,7 +2,7 @@
 import { basicSetup, EditorView } from 'codemirror';
 import { StreamLanguage, HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { stex } from '@codemirror/legacy-modes/mode/stex';
-import { Compartment, EditorState } from '@codemirror/state';
+import { ChangeSet, Compartment, EditorState, Text } from '@codemirror/state';
 import { tags } from '@lezer/highlight';
 import { attachAssistant } from './ai-panel.mjs';
 import { createCompiler } from './compiler.mjs';
@@ -31,6 +31,9 @@ const log = byId('log');
 const logPanel = byId('log-panel');
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const phone = matchMedia('(max-width: 780px)');
+const workspace = byId('workspace-split');
+const assistantPane = byId('ai-panel');
+const assistantLauncher = byId('open-ai');
 const themeCompartment = new Compartment();
 const languageCompartment = new Compartment();
 const records = new Map();
@@ -133,10 +136,15 @@ const editorExtensions = [
   StreamLanguage.define(stex),
   themeCompartment.of(editorTheme()),
   EditorView.updateListener.of(update => {
-    if (!update.docChanged || !current || isAsset(current.project.active)) return;
-    current.project.files[current.project.active] = update.state.doc.toString();
-    current.editors.set(current.project.active, update.state);
-    changed(current);
+    if (!current || isAsset(current.project.active)) return;
+    if (update.docChanged) {
+      const path = current.project.active;
+      current.project.files[path] = update.state.doc.toString();
+      current.editors.set(path, update.state);
+      current.sourceVersions.delete(path);
+      changed(current);
+    }
+    if (update.docChanged || update.selectionSet) assistant.refreshReference();
   }),
 ];
 
@@ -158,7 +166,7 @@ function expandParents(record, path) {
 
 function putRecord(project) {
   const record = {
-    project, selected: project.active, expanded: new Set(), editors: new Map(), revision: 0,
+    project, selected: project.active, expanded: new Set(), editors: new Map(), sourceVersions: new Map(), revision: 0,
     status: ['idle', 'Derlemeye hazır', 'Ready to compile'],
     log: ['Henüz derleme yapılmadı.', 'No compilation yet.'],
   };
@@ -327,7 +335,7 @@ function chooseFile(record, path) {
   record.selected = path;
   expandParents(record, path);
   renderTree();
-  if (phone.matches) setMobileView('source');
+  if (phone.matches) setWorkspaceView('source');
 }
 
 function renderTree() {
@@ -344,6 +352,7 @@ function renderTree() {
       }
     },
   });
+  assistant.refreshFiles();
 }
 
 function setWorkbench(open) {
@@ -351,7 +360,7 @@ function setWorkbench(open) {
   byId('workspace-panels').hidden = !open;
   byId('projects-home').setAttribute('aria-pressed', String(!open));
   compileButton.hidden = !open;
-  byId('open-ai').hidden = !open;
+  assistantLauncher.hidden = !open;
   if (!open) stopButton.hidden = true;
 }
 
@@ -363,7 +372,8 @@ function openProject(id) {
   current = record;
   if (!openIds.includes(id)) openIds.push(id);
   setWorkbench(true);
-  setMobileView('source');
+  assistant.resetProject();
+  if (phone.matches) setWorkspaceView('source');
   if (store?.persistent) message(draftStatus, 'Proje bu cihazda', 'Project stays on this device');
   else showStoragePolicy();
   paintEditor(record);
@@ -378,6 +388,8 @@ function showLibrary() {
   captureEditor();
   if (current) persist(current);
   current = undefined;
+  assistant.resetProject();
+  closeAssistant(false);
   mountedPreview?.abort();
   preview.clear();
   setWorkbench(false);
@@ -518,6 +530,7 @@ byId('rename-file').addEventListener('click', () => {
     const editors = new Map();
     for (const [path, state] of record.editors) editors.set(moves.get(path) ?? path, state);
     record.editors = editors;
+    for (const path of moves.keys()) record.sourceVersions.delete(path);
     record.expanded = new Set([...record.expanded].map(path => moves.get(path) ?? path));
     record.selected = moves.get(from);
     paintEditor(record);
@@ -531,7 +544,10 @@ byId('delete-file').addEventListener('click', () => {
   if (!confirm(t(`“${path}” ve varsa altındaki dosyalar silinsin mi?`, `Delete “${path}” and any files inside it?`))) return;
   try {
     const previous = current.project.active;
-    for (const removed of removeItem(current.project, path)) current.editors.delete(removed);
+    for (const removed of removeItem(current.project, path)) {
+      current.editors.delete(removed);
+      current.sourceVersions.delete(removed);
+    }
     current.selected = current.project.active;
     if (previous !== current.project.active) paintEditor(current);
     changed(current);
@@ -578,6 +594,7 @@ fileInput.addEventListener('change', async () => {
     if (!records.has(record.project.id)) return;
     addFile(record.project, path, value, replace);
     record.editors.delete(path);
+    record.sourceVersions.delete(path);
     if (record === current) {
       if (record.project.active === path) paintEditor(record);
       chooseFile(record, path);
@@ -608,18 +625,42 @@ function setFiles(open) {
   byId('files-pane').hidden = !open;
   byId('toggle-files').setAttribute('aria-expanded', String(open));
 }
-function setMobileView(view) {
-  byId('workspace-split').dataset.mobileView = view;
-  for (const name of ['source', 'pdf']) byId(`mobile-${name}`).setAttribute('aria-pressed', String(view === name));
+function setWorkspaceView(view) {
+  workspace.dataset.mobileView = view;
+  const visible = !phone.matches && view === 'source' ? 'pdf' : view;
+  for (const name of ['source', 'pdf', 'ai']) byId(`mobile-${name}`).setAttribute('aria-pressed', String(visible === name));
+  assistantLauncher.setAttribute('aria-expanded', String(view === 'ai'));
   if (phone.matches) setFiles(false);
+}
+function closeAssistant(returnFocus = true) {
+  if (assistantPane.hidden) return;
+  assistant.cancel();
+  assistantPane.hidden = byId('mobile-ai').hidden = true;
+  if (workspace.dataset.mobileView === 'ai') setWorkspaceView('source');
+  if (returnFocus) assistantLauncher.focus();
 }
 function restoreFilePane() {
   setFiles(!phone.matches && readStorage('files') !== '0');
 }
 restoreFilePane();
-phone.addEventListener('change', restoreFilePane);
-byId('mobile-source').addEventListener('click', () => setMobileView('source'));
-byId('mobile-pdf').addEventListener('click', () => setMobileView('pdf'));
+phone.addEventListener('change', () => {
+  setWorkspaceView(workspace.dataset.mobileView);
+  restoreFilePane();
+});
+for (const name of ['source', 'pdf', 'ai']) byId(`mobile-${name}`).addEventListener('click', () => setWorkspaceView(name));
+assistantLauncher.addEventListener('click', () => {
+  assistantPane.hidden = byId('mobile-ai').hidden = false;
+  setWorkspaceView('ai');
+  assistant.refreshFiles();
+  byId('ai-task').focus();
+});
+byId('close-ai').addEventListener('click', () => closeAssistant());
+assistantPane.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.defaultPrevented) {
+    event.preventDefault();
+    closeAssistant();
+  }
+});
 byId('toggle-files').addEventListener('click', () => {
   const open = byId('files-pane').hidden;
   setFiles(open);
@@ -662,7 +703,7 @@ async function runCompile() {
     setCompileLog(record, output || `pdfLaTeX çıkış kodu: ${result.exitCode}`, output || `pdfLaTeX exit code: ${result.exitCode}`);
     if (!result.success || !result.pdf?.length) {
       record.logOpen = true;
-      if (current === record && phone.matches) setMobileView('source');
+      if (current === record && phone.matches && workspace.dataset.mobileView !== 'ai') setWorkspaceView('source');
       const failure = record.diagnostic = texFailure(result);
       if (failure.kind === 'package') setRunState(record, 'error', `Eksik paket: ${failure.name}`, `Missing package: ${failure.name}`);
       else if (failure.kind === 'file') setRunState(record, 'error', `Dosya bulunamadı: ${failure.name}`, `File not found: ${failure.name}`);
@@ -671,7 +712,7 @@ async function runCompile() {
     }
     record.output = { bytes: result.pdf, name: basename(main).replace(/\.tex$/i, '.pdf'), revision };
     if (current === record) {
-      if (phone.matches) setMobileView('pdf');
+      if (phone.matches && workspace.dataset.mobileView !== 'ai') setWorkspaceView('pdf');
       await showPdf(record, false);
     }
     if (record.status[0] !== 'error') setRunState(record, 'ok', 'PDF hazır', 'PDF ready');
@@ -685,7 +726,7 @@ async function runCompile() {
     } else {
       setCompileLog(record, error.message || 'Bilinmeyen derleme hatası.', error.message || 'Unknown compilation error.');
       record.logOpen = true;
-      if (current === record && phone.matches) setMobileView('source');
+      if (current === record && phone.matches && workspace.dataset.mobileView !== 'ai') setWorkspaceView('source');
       setRunState(record, 'error', 'Derleyici başlatılamadı.', 'Could not start the compiler.');
     }
   } finally {
@@ -700,11 +741,13 @@ logPanel.addEventListener('toggle', () => { if (current) current.logOpen = logPa
 compileButton.addEventListener('click', () => void runCompile());
 stopButton.addEventListener('click', () => current?.job?.abort());
 addEventListener('keydown', event => {
-  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && current && !byId('ai-panel').open && !byId('name-dialog').open) {
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && current && !assistantPane.contains(event.target) && !byId('name-dialog').open) {
+    // Handle the shortcut before CodeMirror's default blank-line command.
     event.preventDefault();
+    event.stopPropagation();
     void runCompile();
   }
-});
+}, { capture: true });
 
 byId('language').addEventListener('click', () => {
   const next = language === 'tr' ? 'en' : 'tr';
@@ -730,23 +773,87 @@ addEventListener('pagehide', () => {
   }
 });
 
-function source() {
-  return current && !isAsset(current.project.active) ? editor.state.doc.toString() : '';
+function sourceReference(scope, path, first, last) {
+  if (!current) return;
+  const { active, files, id } = current.project;
+  if (scope === 'selection') path = active;
+  if (!Object.hasOwn(files, path) || typeof files[path] !== 'string') return;
+  const doc = path === active ? editor.state.doc : current.editors.get(path)?.doc ?? Text.of(files[path].split(/\r\n?|\n/));
+  let from = 0, to = doc.length;
+  if (scope === 'selection') {
+    ({ from, to } = editor.state.selection.main);
+    if (from === to) return;
+  } else if (scope === 'lines') {
+    if (!Number.isInteger(first) || !Number.isInteger(last) || first < 1 || last < first || last > doc.lines) return;
+    from = doc.line(first).from;
+    to = doc.line(last).to;
+  }
+  if (!current.sourceVersions.has(path)) current.sourceVersions.set(path, Symbol());
+  return {
+    projectId: id, path, version: current.sourceVersions.get(path), doc, scope, from, to,
+    first: scope === 'lines' ? first : doc.lineAt(from).number,
+    last: scope === 'file' ? doc.lines : scope === 'lines' ? last : doc.lineAt(to - 1).number,
+  };
+}
+
+function isCurrentReference(reference) {
+  return current?.project.id === reference.projectId && current.sourceVersions.get(reference.path) === reference.version;
+}
+
+function gotoSource(reference) {
+  const live = current?.project.id === reference.projectId && sourceReference('file', reference.path);
+  if (!live) {
+    throw new InputError('Kaynak dosya artık bu projede değil.', 'This source file is no longer in the project.');
+  }
+  const unchanged = live.version === reference.version;
+  const { doc } = live;
+  if (!unchanged && reference.last > doc.lines && reference.scope !== 'file') {
+    throw new InputError('Bu satır aralığı artık dosyada yok.', 'This line range no longer exists in the file.');
+  }
+  const from = reference.scope === 'file' ? 0 : unchanged ? reference.from : doc.line(reference.first).from;
+  const to = reference.scope === 'file' ? 0 : unchanged ? reference.to : doc.line(reference.last).to;
+  chooseFile(current, reference.path);
+  editor.dispatch({ selection: { anchor: from, head: to }, scrollIntoView: true });
+  editor.focus();
 }
 
 setLanguage(readStorage('language'));
 const theme = readStorage('theme');
 setTheme(['light', 'dark'].includes(theme) ? theme : (darkQuery.matches ? 'dark' : 'light'));
-attachAssistant({
-  getDocument: source,
-  getSelection: () => source() && editor.state.sliceDoc(editor.state.selection.main.from, editor.state.selection.main.to),
+const assistant = attachAssistant({
+  getFiles() {
+    if (!current) return { paths: [] };
+    const { files, active, main } = current.project;
+    return { paths: Object.keys(files).filter(path => !isAsset(path)), active, main };
+  },
+  getReference: sourceReference,
+  isCurrentReference,
+  gotoSource,
   save,
+  applyTranslation(reference, replacements) {
+    if (!isCurrentReference(reference)) throw new InputError(
+      'Kaynak dosya değişti. Uygulamak için yeni bir önizleme oluşturun.',
+      'The source file changed. Generate a new preview before applying.',
+    );
+    const changes = ChangeSet.of(replacements, reference.doc.length);
+    const { project } = current;
+    validateProject({ ...project, files: { ...project.files, [reference.path]: changes.apply(reference.doc).toString() } });
+    chooseFile(current, reference.path);
+    editor.dispatch({ changes, selection: { anchor: replacements[0].from }, scrollIntoView: true, userEvent: 'input.translate' });
+    editor.focus();
+  },
   insertText(value) {
     if (!current || isAsset(current.project.active)) {
-      projectError(new InputError('Önce düzenlenebilir bir dosya açın.', 'Open an editable file first.'));
-      return;
+      throw new InputError('Önce düzenlenebilir bir dosya açın.', 'Open an editable file first.');
     }
-    if (phone.matches) setMobileView('source');
+    const { doc, selection } = editor.state;
+    if (isTex(current.project.active) && doc.length && selection.main.from === 0 && selection.main.to === doc.length) {
+      throw new InputError(
+        'Model yanıtı tüm LaTeX dosyasının yerini alamaz. Seçimi daraltın veya dosya çevirisi önizlemesini kullanın.',
+        'A model reply cannot replace the entire LaTeX file. Narrow the selection or use the file translation preview.',
+      );
+    }
+    if (phone.matches) setWorkspaceView('source');
     editor.dispatch(editor.state.replaceSelection(value), { scrollIntoView: true });
     editor.focus();
   },

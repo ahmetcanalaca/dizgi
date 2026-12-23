@@ -262,6 +262,7 @@ ${String.raw`\par This longer document uses multiple packages and the original T
 
     const local = 'http://127.0.0.1:11434/v1';
     const textCalls = [];
+    let incomplete = false;
     await page.route(`${local}/**`, async route => {
       const request = route.request();
       const headers = {
@@ -273,8 +274,13 @@ ${String.raw`\par This longer document uses multiple packages and the original T
       if (request.method() === 'OPTIONS') await route.fulfill({ status: 204, headers });
       else if (request.url().endsWith('/models')) await route.fulfill({ headers, json: { data: [{ id: 'yerel-deneme' }] } });
       else {
-        textCalls.push(request.postDataJSON().messages);
-        await route.fulfill({ headers, json: { choices: [{ message: { content: 'Yerel AI yanıtı' } }] } });
+        const messages = request.postDataJSON().messages;
+        textCalls.push(messages);
+        const translate = messages[0].content.startsWith("Translate the user's text into English.");
+        await route.fulfill({
+          headers,
+          json: { choices: [{ message: { content: translate ? 'Hello world.' : 'Yerel AI yanıtı' }, finish_reason: incomplete ? 'length' : 'stop' }] },
+        });
       }
     });
     await provider.selectOption('local-ai');
@@ -285,8 +291,71 @@ ${String.raw`\par This longer document uses multiple packages and the original T
     await page.getByRole('button', { name: 'Gönder', exact: true }).click();
     await page.locator('#ai-status[data-state="ok"]').waitFor();
     assert.equal(await page.locator('#reply').textContent(), 'Yerel AI yanıtı');
+    const sourceBeforeInsert = await editor.textContent();
+    await editor.press('Control+a');
+    await page.locator('#apply-ai').click();
+    assert.match(await page.locator('#ai-status').textContent(), /tüm LaTeX dosyasının yerini alamaz/);
+    assert.equal(await editor.textContent(), sourceBeforeInsert);
 
     const task = page.getByLabel('İşlem');
+    const sample = String.raw`\documentclass{article}
+\begin{document}
+Merhaba dünya.
+\label{sec:giris}\(x^2=4\)
+\end{document}`;
+    await replace(sample);
+    assert.ok(await page.locator('#ai-panel').isVisible());
+    assert.ok(await page.locator('#file-tree').isVisible());
+    const scope = page.locator('#source-scope');
+    const consent = page.locator('#include-source');
+    const send = page.locator('#send-ai');
+    const priorCalls = textCalls.length;
+    await scope.selectOption('lines');
+    await page.locator('#source-first').fill('3');
+    await page.locator('#source-last').fill('3');
+    await send.click();
+    assert.match(await page.locator('#ai-status').textContent(), /izin kutusunu/);
+    assert.equal(textCalls.length, priorCalls);
+    await consent.check();
+    await send.click();
+    await page.locator('#ai-status[data-state="ok"]').waitFor();
+    assert.equal(textCalls.at(-1)[1].content, 'Yerel model denemesi.\n\nLaTeX kaynağı (main.tex:3–3):\nMerhaba dünya.');
+    assert.ok(!(await consent.isChecked()), 'Consent is consumed by the request');
+    await page.locator('#jump-result-source').click();
+    assert.ok(await editor.evaluate(element => document.activeElement === element));
+    await scope.selectOption('selection');
+    assert.match(await page.locator('#source-description').textContent(), /main\.tex · satır 3/);
+    await consent.check();
+    await editor.press('ArrowRight');
+    assert.ok(!(await consent.isChecked()), 'Changing the editor selection revokes consent');
+    assert.ok(await page.locator('#include-source').isHidden());
+
+    await page.locator('#translate-file').click();
+    await page.locator('#target-language').fill('English');
+    await send.click();
+    assert.equal(textCalls.length, priorCalls + 1);
+    assert.match(await page.locator('#ai-status').textContent(), /izin kutusunu/);
+    await consent.check();
+    incomplete = true;
+    await send.click();
+    await page.locator('#ai-status[data-state="error"]').waitFor();
+    assert.ok(await page.locator('#apply-ai').isHidden(), 'A truncated provider reply is never applicable');
+    incomplete = false;
+    await consent.check();
+    await send.click();
+    await page.locator('#ai-status[data-state="ok"]').waitFor();
+    assert.equal(textCalls.at(-1)[1].content, 'Merhaba dünya.', 'The provider gets only the confirmed prose, not protected LaTeX');
+    assert.equal(await page.locator('#reply').textContent(), sample.replace('Merhaba dünya.', 'Hello world.'));
+    assert.match(await editor.textContent(), /Merhaba dünya/);
+    await page.locator('#apply-ai').click();
+    const translatedLines = await page.locator('.cm-line').allTextContents();
+    await editor.press('Control+Enter');
+    await page.locator('#compile-status[data-state="ok"]').waitFor({ timeout: 125000 });
+    assert.deepEqual(await page.locator('.cm-line').allTextContents(), translatedLines, 'The compile shortcut must not insert a blank line');
+    await editor.press('Control+z');
+    assert.equal((await page.locator('.cm-line').allTextContents()).join('\n'), sample);
+    assert.ok(await page.locator('#ai-panel').isVisible(), 'The compile shortcut still works with the assistant open');
+
     for (const [mode, instruction] of [
       ['correct', /spelling, grammar/], ['paraphrase', /fresh wording/], ['translate', /"Deutsch"/],
     ]) {

@@ -86,7 +86,8 @@ for (const name of ['cmaps', 'standard_fonts', 'wasm']) {
 }
 const aiOut = join(output, 'ai');
 await mkdir(aiOut);
-await copyFile(join(modules, '@wllama', 'wllama', 'esm', 'single-thread', 'wllama.wasm'), join(aiOut, 'wllama.wasm'));
+await copyFile(join(modules, '@wllama', 'wllama', 'esm', 'wasm', 'wllama.wasm'), join(aiOut, 'wllama.wasm'));
+await copyFile(join(modules, '@wllama', 'wllama-compat', 'wasm', 'wllama.wasm'), join(aiOut, 'wllama-compat.wasm'));
 
 const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
 const licenses = join(output, 'licenses');
@@ -116,8 +117,7 @@ if (await stat(screenshots).catch(error => { if (error.code !== 'ENOENT') throw 
 const shared = { absWorkingDir: root, bundle: true, format: 'esm', legalComments: 'eof' };
 await Promise.all([
   build({ ...shared, entryPoints: ['src/app.mjs'], outfile: join(output, 'app.js'), target: ['es2022'], minify: true, external: ['./pdf/pdf.mjs'] }),
-  // Wllama's URL helper normally reads the window document, which does not exist in the model worker.
-  build({ ...shared, entryPoints: ['src/qwen-worker.mjs'], outfile: join(aiOut, 'qwen-worker.js'), target: ['es2022'], minify: true, define: { 'document.baseURI': 'globalThis.location.href' } }),
+  build({ ...shared, entryPoints: ['src/qwen-worker.mjs'], outfile: join(aiOut, 'qwen-worker.js'), target: ['es2022'], minify: true }),
   build({ ...shared, entryPoints: ['tools/bridge.mjs'], outfile: join(output, 'kopru.mjs'), platform: 'node', target: ['node22'] }),
 ]);
 command('tar', [
