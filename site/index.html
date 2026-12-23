@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="description" content="Dizgi — tarayıcınızda çalışan LaTeX çalışma alanı.">
+  <meta name="author" content="Ahmetcan Alaca">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' http://127.0.0.1:* http://localhost:* https://*.services.ai.azure.com https://*.openai.azure.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Dizgi — LaTeX çalışma alanı</title>
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V6a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2m-17 8 4-8h14l-3 8z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3zm6-1v4m-2-2h4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m9 6-6 6 6 6m6-12 6 6-6 6m-2-15-2 18"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M5 6h12v15H5zm3 0V3h12v15h-3M8 11h6m-6 4h6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12m-6-6v12"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5m8 0h6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V6h6l2 3h10v10z"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M5.5 8h1m-1 4h1"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m5 15 11-11 4 4L9 19l-5 1zM14 6l4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16m-14 0 1 13h10l1-13M9 7V4h6v3m-5 3v6m4-6v6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./mark.svg" width="39" height="39" alt="">
+      <div><h1>Dizgi<span>.</span></h1><p data-en="LaTeX workspace">LaTeX çalışma alanı</p></div>
+    </div>
+    <button id="projects-home" class="button projects-home" type="button" aria-pressed="true" aria-label="Projeler" data-en-label="Projects">
+      <svg class="icon"><use href="#i-grid"/></svg><span data-en="Projects">Projeler</span>
+    </button>
+    <nav class="top-actions" aria-label="Çalışma alanı işlemleri" data-en-label="Workspace actions">
+      <button id="language" class="button language-button" type="button" aria-label="Switch to English" data-en-label="Türkçeye geç" data-en="TR">EN</button>
+      <button id="theme" class="button icon-button" type="button" aria-label="Siyah temaya geç" title="Tema değiştir">
+        <svg class="icon"><use href="#i-theme"/></svg>
+      </button>
+      <button id="open-ai" class="button ai-button" type="button" aria-label="AI asistanı" data-en-label="AI assistant" hidden>
+        <svg class="icon"><use href="#i-spark"/></svg><span data-en="AI assistant">AI asistanı</span>
+      </button>
+      <button id="compile" class="button primary" type="button" title="Ctrl+Enter" hidden>
+        <svg class="icon"><use href="#i-play"/></svg><span data-en="Compile">Derle</span><kbd>Ctrl ↵</kbd>
+      </button>
+      <button id="stop" class="button" type="button" aria-label="Durdur" data-en-label="Stop" hidden>
+        <svg class="icon"><use href="#i-stop"/></svg><span data-en="Stop">Durdur</span>
+      </button>
+    </nav>
+  </header>
+
+  <nav id="project-tabs" class="project-tabs" aria-label="Açık projeler" data-en-label="Open projects" hidden></nav>
+  <main class="workbench">
+    <section id="project-home" class="project-home" aria-labelledby="home-heading">
+      <div class="home-heading">
+        <div>
+          <p class="overline" data-en="YOUR LIBRARY">KİTAPLIĞINIZ</p>
+          <h2 id="home-heading" data-en="My projects">Projelerim</h2>
+          <p data-en="Organize documents into projects, and keep more than one project open.">Belgelerinizi projeler halinde düzenleyin, birden çok projeyi aynı anda açık tutun.</p>
+        </div>
+        <div class="home-actions">
+          <button id="import-project" class="button" type="button"><svg class="icon"><use href="#i-open"/></svg><span data-en="Import ZIP">ZIP içe aktar</span></button>
+          <button id="new-project" class="button primary" type="button"><svg class="icon"><use href="#i-plus"/></svg><span data-en="New project">Yeni proje</span></button>
+          <input id="project-zip" type="file" accept=".zip,application/zip" hidden>
+        </div>
+      </div>
+      <p id="library-status" class="status" role="status" data-state="idle"></p>
+      <div id="project-list" class="project-list"></div>
+    </section>
+    <div id="workspace-panels" class="workspace-panels" hidden>
+    <div class="workspace-label">
+      <div>
+        <button id="toggle-files" class="button icon-button" type="button" aria-controls="files-pane" aria-label="Dosya panelini aç veya kapat" data-en-label="Toggle project files" title="Dosya paneli" data-en-title="Project files">
+          <svg class="icon"><use href="#i-tree"/></svg>
+        </button>
+        <strong id="active-project"></strong><span class="workspace-divider"></span><span id="current-name" class="document-name"></span>
+      </div>
+      <span class="pill engine-pill"><span class="indicator"></span><span data-en="In-browser compiler">Tarayıcıda derleme</span></span>
+    </div>
+    <div id="mobile-views" class="mobile-views" role="group" aria-label="Çalışma alanı görünümü" data-en-label="Workspace view">
+      <button id="mobile-source" class="button" type="button" aria-controls="source-pane" aria-pressed="true"><svg class="icon"><use href="#i-code"/></svg><span data-en="Source">Kaynak</span></button>
+      <button id="mobile-pdf" class="button" type="button" aria-controls="pdf-pane" aria-pressed="false"><svg class="icon"><use href="#i-layers"/></svg><span data-en="PDF preview">PDF önizleme</span></button>
+    </div>
+    <div id="workspace-split" class="split" data-mobile-view="source">
+      <section id="files-pane" class="pane files-pane" aria-labelledby="files-heading">
+        <header class="pane-header files-header">
+          <div class="pane-label"><svg class="icon"><use href="#i-folder"/></svg><h2 id="files-heading" data-en="Files">Dosyalar</h2></div>
+          <button id="export-project" class="button icon-button" type="button" aria-label="Projeyi ZIP indir" data-en-label="Download project ZIP" title="Projeyi ZIP indir" data-en-title="Download project ZIP"><svg class="icon"><use href="#i-download"/></svg></button>
+        </header>
+        <div class="file-create">
+          <button id="new-file" class="button" type="button"><svg class="icon"><use href="#i-plus"/></svg><span data-en="File">Dosya</span></button>
+          <button id="new-folder" class="button" type="button"><svg class="icon"><use href="#i-folder"/></svg><span data-en="Folder">Klasör</span></button>
+        </div>
+        <div id="file-tree" class="file-tree" aria-label="Proje dosyaları" data-en-label="Project files"></div>
+        <footer class="file-footer">
+          <p id="item-path" class="item-path"></p>
+          <div class="file-tools">
+            <button id="make-main" class="button icon-button" type="button" title="Ana belge yap" aria-label="Ana belge yap" data-en-title="Set as main document" data-en-label="Set as main document"><svg class="icon"><use href="#i-pin"/></svg></button>
+            <button id="rename-file" class="button icon-button" type="button" title="Yeniden adlandır" aria-label="Yeniden adlandır" data-en-title="Rename" data-en-label="Rename"><svg class="icon"><use href="#i-edit"/></svg></button>
+            <button id="delete-file" class="button icon-button" type="button" title="Sil" aria-label="Sil" data-en-title="Delete" data-en-label="Delete"><svg class="icon"><use href="#i-trash"/></svg></button>
+          </div>
+        </footer>
+      </section>
+      <section id="source-pane" class="pane source-pane" aria-labelledby="source-heading">
+        <header class="pane-header">
+          <div class="pane-label"><svg class="icon"><use href="#i-code"/></svg><h2 id="source-heading" data-en="Source">Kaynak</h2></div>
+          <div class="pane-actions">
+            <label class="sr-only" for="template" data-en="Document template">Belge şablonu</label>
+            <select id="template" class="compact" title="Yeni belge şablonu" data-en-title="New document template">
+              <option value="" data-en="Template">Şablon</option><option value="article" data-en="Article">Makale</option><option value="report" data-en="Report">Rapor</option><option value="blank" data-en="Blank document">Boş belge</option>
+            </select>
+            <button id="open-tex" class="button icon-button" aria-label="Projeye dosya ekle" title="Projeye dosya ekle" data-en-label="Add a file to the project" data-en-title="Add a file to the project" type="button"><svg class="icon"><use href="#i-open"/></svg></button>
+            <input id="tex-file" type="file" accept=".tex,.bib,.cls,.sty,.def,.cfg,.clo,.fd,.ldf,.txt,.png,.jpg,.jpeg" hidden>
+            <button id="save-tex" class="button icon-button" aria-label="Etkin dosyayı indir" title="Etkin dosyayı indir" data-en-label="Download active file" data-en-title="Download active file" type="button"><svg class="icon"><use href="#i-download"/></svg></button>
+          </div>
+        </header>
+        <div id="editor" class="editor"></div>
+        <div id="asset-view" class="asset-view" hidden><img id="asset-image" alt=""></div>
+        <details id="log-panel" class="log-panel">
+          <summary><svg class="icon"><use href="#i-terminal"/></svg><span data-en="Compilation log">Derleme günlüğü</span></summary>
+          <div id="diagnostic" class="diagnostic" hidden>
+            <strong id="diagnostic-title"></strong>
+            <p id="diagnostic-help"></p>
+            <button id="add-package" type="button" class="button" data-en="Add package ZIP" hidden>Paket ZIP’i ekle</button>
+          </div>
+          <pre id="log">Henüz derleme yapılmadı.</pre>
+        </details>
+        <input id="package-zip" type="file" accept=".zip,application/zip" hidden>
+      </section>
+
+      <section id="pdf-pane" class="pane pdf-pane" aria-labelledby="pdf-heading">
+        <header class="pane-header">
+          <div class="pane-label"><svg class="icon"><use href="#i-layers"/></svg><h2 id="pdf-heading" data-en="PDF preview">PDF önizleme</h2></div>
+          <div class="pane-actions">
+            <output id="page-count" aria-label="Görünen PDF sayfası" data-en-label="Visible PDF page">—</output>
+            <button id="download" class="button icon-button" type="button" aria-label="PDF indir" title="PDF indir" data-en-label="Download PDF" data-en-title="Download PDF" disabled><svg class="icon"><use href="#i-download"/></svg></button>
+          </div>
+        </header>
+        <div class="paper-area" id="paper-area" role="region" aria-label="Kaydırılabilir PDF önizleme" data-en-label="Scrollable PDF preview" tabindex="0">
+          <div id="empty-paper" class="empty-paper">
+            <div class="paper-illustration" aria-hidden="true"><div class="paper-rule"></div><span>T<span>e</span>X</span><div class="paper-rule short"></div></div>
+            <p class="overline" data-en="PAPER VIEW">KAĞIT ALANI</p>
+            <h3 data-en="Your document goes here.">Belgeniz burada.</h3>
+            <p data-en="Compile your source to see the typeset page here.">Kaynağınızı derleyin; dizilmiş sayfa bu alanda görünsün.</p>
+          </div>
+          <div id="pdf-pages" class="pdf-pages" hidden></div>
+        </div>
+        <div class="paper-footer">
+          <span id="preview-label">Çıktı bekleniyor</span>
+          <div class="zoom" aria-label="PDF yakınlaştırma" data-en-label="PDF zoom">
+            <button id="zoom-out" class="button icon-button" type="button" aria-label="Uzaklaştır" data-en-label="Zoom out" disabled><svg class="icon"><use href="#i-minus"/></svg></button>
+            <select id="zoom-fit" class="fit-select" aria-label="PDF sığdırma" data-en-label="PDF fit" disabled>
+              <option value="page" data-en="Fit page">Tam sayfa</option>
+              <option value="width" data-en="Fit width">Tam genişlik</option>
+            </select>
+            <output id="pdf-scale" aria-label="PDF büyütme oranı" data-en-label="PDF magnification" hidden></output>
+            <button id="zoom-in" class="button icon-button" type="button" aria-label="Yakınlaştır" data-en-label="Zoom in" disabled><svg class="icon"><use href="#i-plus"/></svg></button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="status-bar">
+      <span id="compile-status" class="status" role="status" data-state="idle">Derlemeye hazır</span>
+      <span id="draft-status" class="secondary-status" role="status">Taslak bu cihazda</span>
+      <span class="status-meta">pdfLaTeX · TeX Live 2026</span>
+      <a href="./KULLANIM.html" data-en-href="./GUIDE.html" data-en="Help and source" target="_blank" rel="noopener">Yardım ve kaynak</a>
+    </footer>
+    </div>
+  </main>
+
+  <dialog id="name-dialog" class="name-dialog" aria-labelledby="name-title">
+    <form id="name-form" class="name-form">
+      <h2 id="name-title"></h2>
+      <p id="name-context" class="hint"></p>
+      <label id="name-label" for="name-input"></label>
+      <input id="name-input" type="text" autocomplete="off" spellcheck="false" maxlength="90" autofocus required>
+      <p id="name-error" class="status" role="status" data-state="error" hidden></p>
+      <div class="home-actions">
+        <button id="name-cancel" class="button" type="button" data-en="Cancel">İptal</button>
+        <button id="name-submit" class="button primary" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ai-panel" class="assistant" aria-labelledby="ai-title">
+    <div class="assistant-inner">
+      <header class="assistant-header">
+        <div class="assistant-heading"><span class="spark-tile"><svg class="icon"><use href="#i-spark"/></svg></span><div><p class="overline" data-en="WRITING AND IMAGES">YAZIM VE GÖRSEL</p><h2 id="ai-title" data-en="AI assistant">AI asistanı</h2></div></div>
+        <button id="close-ai" class="button icon-button" type="button" aria-label="AI panelini kapat" data-en-label="Close AI panel"><svg class="icon"><use href="#i-close"/></svg></button>
+      </header>
+      <form id="ai-form">
+        <label for="ai-task" data-en="Task">İşlem</label>
+        <select id="ai-task">
+          <option value="chat" data-en="Ask the assistant">Asistana sor</option>
+          <option value="correct" data-en="Proofread">Metni düzelt</option>
+          <option value="paraphrase" data-en="Paraphrase">Yeniden ifade et</option>
+          <option value="translate" data-en="Translate">Çevir</option>
+          <option value="image" data-en="Generate an image">Görsel üret</option>
+        </select>
+        <label for="provider" data-en="Provider">Sağlayıcı</label>
+        <select id="provider">
+          <option value="foundry-local">Foundry Local</option>
+          <option value="foundry-cloud">Microsoft Foundry (Azure OpenAI)</option>
+          <option value="local-ai" data-en="Local AI (Ollama / LM Studio)">Yerel AI (Ollama / LM Studio)</option>
+          <option value="browser-ai" data-en="Qwen (in this browser)">Qwen (bu tarayıcıda)</option>
+          <option value="local-image" data-en="Local image API (OpenAI-compatible)" hidden disabled>Yerel görsel API (OpenAI uyumlu)</option>
+          <option value="stable-diffusion" hidden disabled>Stable Diffusion WebUI / Forge</option>
+        </select>
+        <div id="endpoint-field">
+          <label for="endpoint" data-en="API address">API adresi</label>
+          <input id="endpoint" type="url" autocomplete="off" spellcheck="false" required aria-describedby="provider-help">
+        </div>
+        <p id="provider-help" class="hint"></p>
+        <label id="bridge-field" class="check"><input id="bridge" type="checkbox"><span data-en="Connect to this server via the local bridge">Bu sunucuya yerel köprü üzerinden bağlan</span></label>
+        <div id="key-field" hidden>
+          <label for="api-key" data-en="API key">API anahtarı</label>
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Yalnız bu sekmede" data-en-placeholder="This tab only" aria-describedby="key-note">
+          <p id="key-note" class="hint" data-en="The key is never saved and is only used for the Microsoft Foundry request you make.">Anahtar kaydedilmez; yalnızca seçtiğiniz Microsoft Foundry isteğinde kullanılır.</p>
+        </div>
+        <div id="model-field">
+          <label for="model" data-en="Model / deployment name">Model / dağıtım adı</label>
+          <div class="model-row">
+            <input id="model" type="text" list="models" autocomplete="off" spellcheck="false" maxlength="160" required>
+            <datalist id="models"></datalist>
+            <button id="list-models" class="button" type="button" data-en="List models">Modelleri listele</button>
+          </div>
+        </div>
+        <div id="browser-model" class="browser-model" hidden>
+          <strong>Qwen2.5 0.5B Instruct</strong>
+          <p class="hint" data-en="Downloads about 430 MB when enabled. Use Wi-Fi if possible. No API key; prompts never leave this browser, and the model is not saved by Dizgi.">Etkinleştirildiğinde yaklaşık 430 MB indirir. Mümkünse Wi-Fi kullanın. API anahtarı gerekmez; istekler tarayıcı dışına çıkmaz, Dizgi modeli diske kaydetmez.</p>
+          <div class="model-actions">
+            <button id="load-browser-model" class="button" type="button" data-en="Load model">Modeli yükle</button>
+            <button id="unload-browser-model" class="button" type="button" data-en="Turn off model" hidden>Modeli kapat</button>
+            <button id="clear-browser-model" class="button" type="button" data-en="Clear model session">Model oturumunu sil</button>
+          </div>
+        </div>
+        <div id="translate-settings" hidden>
+          <label for="target-language" data-en="Translate into">Hedef dil</label>
+          <input id="target-language" type="text" list="language-names" maxlength="64" autocomplete="off" placeholder="Örn. İngilizce, Almanca" data-en-placeholder="E.g. Turkish, German">
+          <datalist id="language-names">
+            <option value="English"></option><option value="Türkçe"></option><option value="Deutsch"></option><option value="Français"></option><option value="Español"></option><option value="العربية"></option>
+          </datalist>
+        </div>
+        <div id="image-settings" hidden>
+          <label for="image-size" data-en="Image size">Görsel boyutu</label>
+          <select id="image-size"><option value="512x512">512 × 512</option><option value="1024x1024" selected>1024 × 1024</option><option value="1536x1024">1536 × 1024</option><option value="1024x1536">1024 × 1536</option></select>
+          <p class="hint" data-en="Requires an image generation model. You can choose a different provider from your text model.">Görsel üretim modeli gerekir. Metin modelinden farklı bir sağlayıcı seçebilirsiniz.</p>
+        </div>
+        <label id="prompt-label" for="prompt">Ne yapmak istiyorsunuz?</label>
+        <textarea id="prompt" rows="4" maxlength="6000" placeholder="Örn. Bu belge için bir özet şablonu yaz." required></textarea>
+        <label id="source-option" class="check"><input id="include-source" type="checkbox"><span id="source-share-label">Etkin dosyanın kaynağını da seçilen sağlayıcıya gönder</span></label>
+        <button id="use-selection" class="button use-selection" type="button" data-en="Use the editor selection" hidden>Editör seçimini al</button>
+        <p id="ai-privacy-hint" class="hint">Sadece gönderdiğiniz içerik sağlayıcıya iletilir. AI yanıtı belgeye kendiliğinden eklenmez.</p>
+        <div class="model-actions">
+          <button id="send-ai" class="button primary" type="submit"><svg class="icon"><use href="#i-spark"/></svg><span id="send-label">Gönder</span></button>
+          <button id="cancel-ai" class="button" type="button" data-en="Cancel" hidden>İptal</button>
+          <a href="./KULLANIM.html#ai" data-en-href="./GUIDE.html#ai" data-en="Connection help" target="_blank" rel="noopener">Bağlantı yardımı</a>
+        </div>
+      </form>
+      <p id="ai-status" class="status ai-status" role="status" data-state="idle">Bir sağlayıcı seçin.</p>
+      <section class="ai-result" id="ai-result" hidden>
+        <h3 data-en="Model response">Model yanıtı</h3>
+        <pre id="reply" tabindex="0"></pre>
+        <button id="apply-ai" class="button" type="button" data-en="Insert at cursor">İmleç konumuna ekle</button>
+      </section>
+      <section id="image-result" class="ai-result" hidden>
+        <h3 data-en="Generated image">Üretilen görsel</h3>
+        <img id="image-preview" alt="AI tarafından üretilen görsel" data-en-alt="AI-generated image">
+        <button id="download-image" class="button" type="button" data-en="Download image">Görseli indir</button>
+      </section>
+    </div>
+  </dialog>
+  <noscript>Dizgi'yi kullanmak için JavaScript'i etkinleştirin.</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

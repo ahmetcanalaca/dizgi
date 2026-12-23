@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Dizgi — Kullanım</title>
+</head>
+<body>
+  <main class="guide">
+    <a href="./index.html">← Dizgi çalışma alanı</a> · <a href="./GUIDE.html">English guide</a>
+    <h1>Dizgi kullanım kılavuzu</h1>
+    <p>Uygulama, ilk açılışta <strong>Projelerim</strong> sayfasını gösterir. <strong>Yeni proje</strong> ile başlayın veya mevcut bir projeyi açın. Aynı anda birden çok sekme açılabilir. İki proje paralel derlenebilir; her biri kendi çıktısını ve günlüğünü gösterir.</p>
+    <p>Sol panelde <strong>Dosya</strong> veya <strong>Klasör</strong> düğmesini kullanın. Örneğin <code>bolumler/giris.tex</code> dosyasını ana belgeye <code>\input{bolumler/giris}</code> ile bağlayın. Yıldız düğmesi seçtiğiniz <code>.tex</code> dosyasını ana belge yapar. Dosya veya klasör adını değiştirirseniz LaTeX içindeki yolları da güncelleyin.</p>
+    <p><strong>Derle</strong> düğmesi ana dosyayı ve ona bağlanan kaynakları işler. PDF sayfalarını yukarı ve aşağı kaydırabilirsiniz. İşaretçi PDF'nin üzerindeyken <strong>Ctrl + fare tekerleği</strong> yalnız PDF'yi büyütür. Mobilde <strong>Kaynak / PDF önizleme</strong> arasında geçin; PDF'yi iki parmakla yakınlaştırın. Tam sayfa ve tam genişlik seçenekleri de var. Projeleri yedeklemek için proje ZIP'ini indirin.</p>
+    <p>TeX Live 2026 ve sık kullanılan ek paketler belgeyi uzaktaki servise göndermeden çalışır. <code>tcolorbox</code>, <code>xcolor</code>, <code>titlesec</code>, <code>listings</code>, <code>mathtools</code>, <code>siunitx</code>, <code>multirow</code>, TikZ/PGFPlots ve diğer yaygın paketler dahildir. T1/TS1 CM-Super yazı tipleri gerektiğinde paketten yüklenir. Windows sürümü WebView2 Runtime gerektirir.</p>
+    <p>Kod kutularında <code>tcolorbox</code> için <code>most</code> veya <code>listings</code> seçeneğini kullanabilirsiniz. <code>minted</code> veya harici derleme gibi kabuk komutu gerektiren işlemler desteklenmez.</p>
+    <p>Bir paket eksikse derleme günlüğü eksik dosyanın adını gösterir. <strong>Paket ZIP’i ekle</strong> düğmesiyle <code>tex/latex/</code> veya <code>tex/generic/</code> altındaki kurulu makro dosyalarını içeren TDS ZIP’i ekleyebilirsiniz. Tek bir <code>.sty</code> veya <code>.cls</code> dosyasını da ana belgenin klasörüne ekleyebilirsiniz. Font dosyaları ve henüz kurulmamış <code>.dtx</code>/<code>.ins</code> kaynakları TDS içe aktarmada kurulmaz.</p>
+    <h2 id="ai">AI bağlantıları</h2>
+    <p><strong>Qwen (bu tarayıcıda):</strong> <strong>Modeli yükle</strong> ile yaklaşık 430 MB'lık model indirilir. Model, kısa metin ve çeviri görevlerini cihazda çalıştırır; API, GPU veya harici AI servisi gerekmez. Model dosyası ve sohbet içeriği kalıcı kayda yazılmaz. <strong>Durdur</strong> işlemi keser, <strong>Modeli kapat</strong> belleği boşaltır, <strong>Model oturumunu sil</strong> ayrıca paneldeki metin ve yanıtı temizler. Düşük bellekli cihazlarda yükleme yapılamayabilir.</p>
+    <p><strong>Foundry Local:</strong> Servisi başlatın ve bir model yükleyin. <code>foundry server status</code> komutunun verdiği adresi kullanın (eski CLI'da <code>foundry service status</code>). Port sabit değildir. <strong>Modelleri listele</strong> düğmesi sunucudan model kimliklerini getirir.</p>
+    <p><strong>Yerel AI:</strong> Ollama sunucunuz için örneğin <code>http://127.0.0.1:11434/v1</code>, LM Studio sunucunuz için <code>http://127.0.0.1:1234/v1</code> girin. Uyumlu bir sohbet modeli yükleyin.</p>
+    <p><strong>Microsoft Foundry:</strong> Azure portalından aldığınız <code>https://kaynak.openai.azure.com/openai/v1</code> veya <code>https://kaynak.services.ai.azure.com/openai/v1</code> adresini, sohbet modeli dağıtım adını ve API anahtarınızı girin. Anahtar yalnız açık sayfanın belleğinde tutulur; sayfayı yenileyince veya kapatınca silinir.</p>
+    <h3>Metin işlemleri ve görsel üretimi</h3>
+    <p><strong>Metni düzelt</strong>, <strong>Yeniden ifade et</strong> veya <strong>Çevir</strong> seçip metni yapıştırın ya da editör seçimini alın. Çeviri için hedef dili yazın. Sonuç belgeye yalnız siz eklediğinizde yazılır.</p>
+    <p><strong>Görsel üret</strong> için ayrı model seçin: Microsoft Foundry'de Azure OpenAI GPT Image dağıtımı, yerelde OpenAI uyumlu bir görsel üretim API'si veya <code>--api</code> ile çalışan AUTOMATIC1111 / Forge. Azure'da kaynak adresini ve görsel dağıtımının adını kullanın. Yalnız metin modelleri görsel üretemez. Sunucu gömülü (base64) PNG, JPEG veya WebP döndürmelidir. Görseli önizleyebilir ve indirebilirsiniz.</p>
+    <h3>Yerel köprü: GitHub Pages ve Windows</h3>
+    <p>Bir sağlayıcı tarayıcınızın doğrudan erişimine CORS izni vermiyorsa <a href="./kopru.mjs" download>köprü dosyasını indirin</a>. Kendi makinenizde Node.js 22 veya üstüyle çalıştırın. Adresleri kendi yapılandırmanızla değiştirin ve kullanmadığınız sağlayıcı seçeneklerini kaldırın. API anahtarını komuta yazmayın.</p>
+    <pre><code>node kopru.mjs --origin https://kullanici.github.io --foundry-local http://127.0.0.1:PORT/v1 --local-ai http://127.0.0.1:11434/v1 --foundry-cloud https://kaynak.openai.azure.com/openai/v1</code></pre>
+    <p>Görsel için <code>--local-image http://127.0.0.1:8080/v1</code> veya <code>--stable-diffusion http://127.0.0.1:7860</code> seçeneğini ekleyin. Azure görsel dağıtımı ayrı bir kaynakta ise <code>--foundry-image https://gorsel-kaynagi.openai.azure.com/openai/v1</code> kullanın; aynı kaynak kullanılıyorsa <code>--foundry-cloud</code> yeterlidir.</p>
+    <p>Windows uygulaması için köken <code>https://dizgi.example</code>, yerel önizleme için örneğin <code>http://127.0.0.1:4173</code> olur. Birden çok kökene izin vermek için <code>--origin</code> seçeneğini yineleyin. GitHub Pages adresinin depo yolunu <code>--origin</code> değerine eklemeyin. Bu izin köken düzeyindedir; yalnız güvendiğiniz, sizin kontrolünüzdeki siteyi seçin.</p>
+    <p>AI panelinde aynı API adresini girip <strong>yerel köprü</strong> seçeneğini işaretleyin. Edge veya Chrome yerel bağlantı izni isterse onaylayın. Kurum veya tarayıcı politikası bağlantıya izin vermiyorsa bu kuralları değiştirmeden tarayıcı bağlantısı çalışmaz. Köprü anahtarı yalnız seçilen, önceden yapılandırılmış Azure adresine o istek sırasında iletir; hiçbir anahtar veya belgeyi saklamaz.</p>
+    <h2>Yayın ve kaynak</h2>
+    <p>GitHub Pages paketinin içeriğini <code>main</code> dalındaki <code>docs/</code> klasörüne koyup Pages ayarlarında o klasörü seçin. Kaynak arşivinde ayrıca GitHub Actions iş akışı bulunmaktadır. Dizgi özgün bir çalışma alanıdır; Overleaf ile ilişkili değildir.</p>
+    <p><a href="./Dizgi-Kaynak.tar.gz" download>Uygulama kaynak kodu</a> · <a href="./LICENSE.txt" download>AGPL lisansı</a> · <a href="./THIRD-PARTY.txt" download>Üçüncü taraf kaynakları</a></p>
+  </main>
+</body>
+</html>
