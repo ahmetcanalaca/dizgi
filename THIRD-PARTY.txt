@@ -1,0 +1,51 @@
+Dizgi — GNU Affero General Public License, version 3 or later
+
+The corresponding Dizgi application source, including the build and packaging
+scripts, is available in Dizgi-Kaynak.tar.gz in the site and desktop bundle.
+This project is independent and is not associated with Overleaf.
+
+TeXlyre BusyTeX 1.4.1 (AGPL-3.0-or-later)
+  Source: https://github.com/TeXlyre/texlyre-busytex/tree/assets-v1.4.1
+  Original distribution: https://github.com/TeXlyre/texlyre-busytex/releases/tag/assets-v1.4.1
+  Engine build recipes and corresponding upstream source references:
+  https://github.com/TeXlyre/texlyre-busytex-build
+  https://github.com/TeXlyre/texlyre-busytex-build/releases/tag/v2026.1.0
+  The pdfLaTeX WebAssembly binary and the TeX Live basic data are unmodified.
+  Their dependency versions and file inventory are in busytex/versions.txt and
+  busytex/texlive-basic.txt. TeX Live uses many component licenses, including
+  LPPL, GPL and public domain; see https://tug.org/texlive/copying.html
+  TeX Live 2026 sources: https://github.com/TeX-Live/texlive-source/tree/tags/texlive-2026.0
+  TeX Live data and package sources:
+  https://www.tug.org/historic/systems/texlive/2026/
+
+Additional TeX Live packages in busytex/dizgi-latex-2026-v2.data and
+busytex/dizgi-cm-super-2026.data are unmodified TeX Live runtime files.
+The exact package revisions and archive checksums are in tools/texlive-extras.json;
+tools/texlive-extras.mjs is the packaging source. Package sources and licenses
+are available on CTAN (https://ctan.org/pkg/<package-name>) and via the
+TeX Live tlnet archive. The CM-Super fonts (GPL) and their source are
+available at https://ctan.org/pkg/cm-super.
+
+CodeMirror and Lezer packages (MIT)
+  Source: https://github.com/codemirror and https://github.com/lezer-parser
+  Exact versions and individual notices: package-lock.json and licenses/
+
+fflate 0.8.2 (MIT) — project ZIP import/export
+  Source: https://github.com/101arrowz/fflate
+
+Wllama 2.4.0 and llama.cpp (MIT) — optional browser inference
+  Sources: https://github.com/ngxson/wllama and https://github.com/ggml-org/llama.cpp
+  WASM and Wllama are shipped with Dizgi; the Qwen model is not.
+
+Qwen2.5-0.5B-Instruct GGUF, Q4_0 (Apache-2.0) — optional model download
+  Source and license: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
+  Model revision: 9217f5db79a29953eb74d5343926648285ec7e67
+
+PDF.js 5.4.624 (Apache-2.0)
+  Source: https://github.com/mozilla/pdf.js/tree/v5.4.624
+  PDF.js bundled fonts, maps and WebAssembly notices are kept with the assets.
+
+Windows build only: Microsoft Edge WebView2 SDK 1.0.4402.50
+  https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50
+  Redistributable DLL notices: licenses/WebView2-LICENSE.txt and
+  licenses/WebView2-NOTICE.txt. The Windows WebView2 Runtime is not bundled.

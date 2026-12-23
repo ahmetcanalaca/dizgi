@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "deployments": [
+    {
+      "id": "github-pages",
+      "origin": "https://ahmetcanalaca.github.io",
+      "path": "/dizgi/",
+      "storage": "none",
+      "dedicatedOrigin": false
+    },
+    {
+      "id": "windows",
+      "origin": "https://dizgi.example",
+      "path": "/",
+      "storage": "persistent",
+      "dedicatedOrigin": true
+    },
+    {
+      "id": "loopback-preview",
+      "loopback": true,
+      "path": "/dizgi/",
+      "storage": "persistent",
+      "dedicatedOrigin": true
+    }
+  ]
+}

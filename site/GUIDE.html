@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Dizgi — User guide</title>
+</head>
+<body>
+  <main class="guide">
+    <a href="./index.html">← Dizgi workspace</a> · <a href="./KULLANIM.html">Türkçe kılavuz</a>
+    <h1>Dizgi user guide</h1>
+    <p>On first launch, <strong>My projects</strong> lets you create or open a project. Multiple open projects have separate tabs, and up to two can compile simultaneously. Each project keeps its own output and log.</p>
+    <p>Use <strong>File</strong> or <strong>Folder</strong> in the left pane. For example, add <code>chapters/intro.tex</code> and reference it with <code>\input{chapters/intro}</code> from the main document. Use the star to set another <code>.tex</code> file as main. Update references after renaming files or folders.</p>
+    <p>Compile the main document and its referenced files. Scroll the PDF up or down. <strong>Ctrl+mouse wheel</strong> over the preview zooms just the PDF. On mobile, switch between <strong>Source</strong> and <strong>PDF preview</strong> and pinch the PDF to zoom. Fit-page and fit-width options are available. Download your project as ZIP for a backup.</p>
+    <p>TeX Live 2026 and common extra packages, including <code>tcolorbox</code>, <code>xcolor</code>, <code>titlesec</code>, <code>listings</code>, <code>mathtools</code>, <code>siunitx</code>, <code>multirow</code>, and TikZ/PGFPlots, run without sending your document to a server. T1/TS1 CM-Super fonts are loaded from the bundle when needed. The Windows executable requires the Microsoft Edge WebView2 Runtime.</p>
+    <p>For code boxes, use the <code>most</code> or <code>listings</code> option of <code>tcolorbox</code>. Features that invoke external commands, such as <code>minted</code> or external compilation, are not supported.</p>
+    <p>If a package is missing, the compilation log shows the exact filename. <strong>Add package ZIP</strong> imports installed macro files from a TDS ZIP that contains <code>tex/latex/</code> or <code>tex/generic/</code>. You can also add a single <code>.sty</code> or <code>.cls</code> next to the main document. Font files and uninstalled <code>.dtx</code>/<code>.ins</code> sources are not installed by the TDS importer.</p>
+    <h2 id="ai">AI connections</h2>
+    <p><strong>Qwen (in this browser):</strong> <strong>Load model</strong> downloads about 430 MB. Qwen runs short writing and translation tasks on your device without an API, GPU, or external inference service. Dizgi does not persist the model or the conversation. <strong>Stop</strong> interrupts work, <strong>Turn off model</strong> releases memory, and <strong>Clear model session</strong> also clears the prompt and answer. Devices with low free memory may not be able to load it.</p>
+    <p><strong>Foundry Local:</strong> Start the local server and load a model. Use the address from <code>foundry server status</code> (or <code>foundry service status</code> with the older CLI). Its port is not fixed. <strong>List models</strong> reads the model IDs from the server.</p>
+    <p><strong>Local AI:</strong> Start a chat model in Ollama or LM Studio. Typical API addresses are <code>http://127.0.0.1:11434/v1</code> and <code>http://127.0.0.1:1234/v1</code> respectively.</p>
+    <p><strong>Microsoft Foundry:</strong> Enter the Azure OpenAI v1 resource URL (for example <code>https://resource.openai.azure.com/openai/v1</code> or <code>https://resource.services.ai.azure.com/openai/v1</code>), model deployment name, and your API key. The key stays in this page's memory and is cleared on reload or close.</p>
+    <h3>Text and image tasks</h3>
+    <p>Choose <strong>Proofread</strong>, <strong>Paraphrase</strong>, or <strong>Translate</strong>, then paste text or use your editor selection. For translation, enter a target language. Nothing is written to the source until you click <strong>Insert at cursor</strong>.</p>
+    <p>Choose <strong>Generate an image</strong> and select an image-capable model separately. Use an Azure OpenAI GPT Image deployment in Microsoft Foundry, a local OpenAI-compatible image server, or AUTOMATIC1111 / Forge started with <code>--api</code>. For Azure, enter the resource URL and image deployment name. Chat-only models cannot generate images. Compatible servers return embedded (base64) PNG, JPEG, or WebP. Images can be previewed and downloaded.</p>
+    <h3>Local bridge for GitHub Pages or Windows</h3>
+    <p>If direct browser requests are blocked by CORS, <a href="./kopru.mjs" download>download the bridge</a> and run it on your machine with Node.js 22 or later. Set your own addresses and omit providers you do not use. Do not put an API key on the command line.</p>
+    <pre><code>node kopru.mjs --origin https://username.github.io --foundry-local http://127.0.0.1:PORT/v1 --local-ai http://127.0.0.1:11434/v1 --foundry-cloud https://resource.openai.azure.com/openai/v1</code></pre>
+    <p>For image generation, add <code>--local-image http://127.0.0.1:8080/v1</code> or <code>--stable-diffusion http://127.0.0.1:7860</code>. Add <code>--foundry-image https://image-resource.openai.azure.com/openai/v1</code> if your image deployment uses a separate Azure resource.</p>
+    <p>Use origin <code>https://dizgi.example</code> for the Windows app or, for example, <code>http://127.0.0.1:4173</code> for the local web preview. Repeat <code>--origin</code> to allow more than one origin. For Pages, leave the repository path out of the origin and only trust websites you control.</p>
+    <p>Enter the same API URL in the AI panel and select <strong>Connect to this server via the local bridge</strong>. If Edge or Chrome requests local network access, grant it for this site. If browser or organization policy blocks the request, the connection won't work. The bridge never saves API keys or documents; it passes Azure credentials to the configured endpoint only for that request.</p>
+    <h2>Publish or rebuild</h2>
+    <p>Extract the ready-to-publish ZIP into <code>docs/</code> on the <code>main</code> branch and select that folder in GitHub Pages settings. Alternatively, extract the source archive into a repository, then select GitHub Actions under Pages settings. Dizgi is independent of Overleaf.</p>
+    <p><a href="./Dizgi-Kaynak.tar.gz" download>Application source</a> · <a href="./LICENSE.txt" download>AGPL license</a> · <a href="./THIRD-PARTY.txt" download>Third-party sources</a></p>
+  </main>
+</body>
+</html>
