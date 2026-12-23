@@ -19,7 +19,8 @@ test('normalizes the provider API base and rejects unrelated destinations', () =
 
 test('the document is sent only when deliberately included', () => {
   assert.equal(requestBody('model', 'Soru').messages[1].content, 'Soru');
-  assert.match(requestBody('model', 'Soru', 'Belge metni').messages[1].content, /Belge metni$/);
+  assert.equal(requestBody('model', 'Soru', { path: 'chapters/main.tex', first: 5, last: 7, text: 'Belge metni' }).messages[1].content,
+    'Soru\n\nLaTeX kaynağı (chapters/main.tex:5–7):\nBelge metni');
 });
 
 test('text tools distinguish proofreading, paraphrase, and the requested target language', () => {
@@ -55,7 +56,7 @@ test('bridge requires the configured origin and endpoint and forwards auth only 
       seen.push({ target, authCorrect: options.headers['api-key'] === key, authPresent: 'api-key' in options.headers });
       return Response.json(target.endsWith('/models')
         ? { data: [{ id: 'yerel-model' }] }
-        : { choices: [{ message: { content: 'Yanıt' } }] });
+        : { choices: [{ message: { content: 'Yanıt' }, finish_reason: 'length' }] });
     },
   });
 
@@ -116,7 +117,7 @@ test('bridge requires the configured origin and endpoint and forwards auth only 
   assert.equal(seen.length, 0);
   const result = await fetch(route, { method: 'POST', headers, body });
   assert.equal(result.status, 200);
-  assert.equal((await result.json()).choices[0].message.content, 'Yanıt');
+  assert.deepEqual((await result.json()).choices[0], { message: { content: 'Yanıt' }, finish_reason: 'length' });
   assert.equal(result.headers.get('cache-control'), 'no-store');
   const models = await fetch(`${base}/foundry-local/models`, { headers: { ...headers, 'X-Dizgi-Target': local } });
   assert.equal((await models.json()).data[0].id, 'yerel-model');

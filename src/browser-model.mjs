@@ -4,6 +4,7 @@ const errors = {
   download: ['Qwen indirilemedi. İnternet bağlantısını kontrol edin.', 'Could not download Qwen. Check your internet connection.'],
   load: ['Qwen başlatılamadı. Güncel bir tarayıcı ve yeterli bellek gerekir.', 'Could not start Qwen. A current browser and sufficient memory are required.'],
   limit: ['Qwen için metin fazla uzun. Daha kısa bir bölüm seçin.', 'The text is too long for Qwen. Choose a shorter section.'],
+  incomplete: ['Qwen yanıtı tamamlamadı. Daha kısa bir istek veya başka bir model deneyin.', 'Qwen did not complete the response. Try a shorter request or another model.'],
   generate: ['Qwen yanıt üretemedi. Daha kısa bir istek deneyin.', 'Qwen could not generate a response. Try a shorter prompt.'],
 };
 
@@ -31,7 +32,7 @@ export function browserModel() {
       } else if (data.type === 'reply') pending.resolve(data.text);
       else if (data.type === 'error') {
         const error = new InputError(...(errors[data.code] ?? errors.load));
-        if (data.code === 'limit') pending.reject(error);
+        if (data.code === 'limit' || data.code === 'incomplete') pending.reject(error);
         else close(error);
       }
     };
@@ -65,7 +66,7 @@ export function browserModel() {
   return {
     get ready() { return ready; },
     close,
-    load: (signal, progress) => send({ type: 'load' }, signal, progress),
-    generate: (messages, signal) => send({ type: 'generate', messages }, signal),
+    load: (model, signal, progress) => send({ type: 'load', model }, signal, progress),
+    generate: (messages, signal, task) => send({ type: 'generate', messages, task }, signal),
   };
 }

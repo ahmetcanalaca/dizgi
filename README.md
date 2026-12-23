@@ -15,7 +15,7 @@ Dizgi, çok dosyalı LaTeX projelerini düzenler ve TeX Live 2026 tabanlı pdfLa
 |---|---|---|
 | Windows 10/11 x64 | Dizgi `.exe` ve Microsoft Edge WebView2 Runtime | TeX kurulumu, Node.js, AI hesabı veya derlemek için internet |
 | GitHub Pages / mobil | Güncel WebAssembly destekli tarayıcı; siteyi ve derleme dosyalarını yüklemek için internet | LaTeX sunucusu, TeX/Node.js kurulumu, ziyaretçi GitHub hesabı veya API anahtarı |
-| Tarayıcıda Qwen | İlk yüklemede yaklaşık **430 MB** internet aktarımı ve yeterli bellek; WASM SIMD destekli güncel tarayıcı | GPU, API anahtarı, yerel AI sunucusu veya Azure hesabı |
+| Tarayıcıda Qwen | Her yüklemede modele göre yaklaşık **1,28 GB** veya **430 MB** indirme; WASM SIMD destekli güncel tarayıcı | GPU, API anahtarı, yerel AI sunucusu veya Azure hesabı |
 | Diğer AI sağlayıcıları (isteğe bağlı) | Seçilen model servisi; yalnız Microsoft Foundry için Azure dağıtımı ve kendi API anahtarınız | Dizgi hesabı; doğrudan erişimde Node.js |
 | Kaynaktan derleme | Node.js 22+, npm, `curl`, `tar`; Windows EXE için ayrıca PowerShell, .NET Framework 4.x derleyicisi ve WebView2 SDK | Yerel bir TeX dağıtımı veya AI hesabı |
 
@@ -29,9 +29,15 @@ Projeler bu tarayıcı profiline kaydedilir; cihazlar arasında otomatik eşitle
 
 ### Yapay zekâ ve gizlilik
 
-**Qwen (bu tarayıcıda)** sağlayıcısını seçip **Modeli yükle**ye basın. Qwen2.5 0.5B Instruct, metin yazma/düzeltme, yeniden ifade etme ve kısa çevirileri cihazda çalıştırır. Yalnız model dosyası Hugging Face’ten indirilir; istekler ve belgeler gönderilmez. Model ve yanıtlar kalıcı kayda yazılmaz. **Durdur** işlemi keser, **Modeli kapat** belleği boşaltır, **Model oturumunu sil** ayrıca paneldeki metin ve yanıtı temizler. Bellekten kaldırılan model yeniden indirilir. Kısıtlı belleği olan mobil cihazlarda model yüklenemeyebilir; editör ve PDF için AI şart değildir.
+**AI asistanı** açıkken masaüstünde editör ve dosya ağacı kullanılabilir. Mobilde **Kaynak**, **PDF önizleme** ve **Asistan** arasında geçiş yapmak isteği kesmez. Sohbete dosya, editör seçimi veya satır aralığı ekleyebilir; görünen dosya yolundan kaynak satırlarına gidebilirsiniz.
 
-Foundry Local, Ollama ve LM Studio için kendi yerel modelinizi; Microsoft Foundry için kendi dağıtımınızı seçin. Görsel üretimi ayrı bir görsel modeli gerektirir. API anahtarları yalnız açık sekmede tutulur. Harici sağlayıcıya belge içeriği ancak siz seçerseniz gönderilir. Doğrudan bağlantı CORS nedeniyle çalışmıyorsa [kılavuzdaki](site/KULLANIM.html#ai) yerel köprü isteğe bağlıdır; Node.js 22+ gerektirir ve tarayıcı/kurum izinleri geçerlidir.
+**LaTeX dosyasını çevir** ile `.tex` dosyasını veya bir bölümünü ve hedef dili seçin. Örneğin, “main.tex'teki Türkçe yazıların hepsini İngilizce yap” isteği bu seçimi onaylamak için çeviri ekranını açar. Asistan desteklenen düz metni bölümler halinde çevirir; LaTeX komutlarını, denklemleri, etiketleri ve atıf anahtarlarını yeniden yazmaz. **Çeviri önizlemesi oluştur** ile sonucu inceleyin; kaynak değişmediyse **Çeviriyi uygula** ile düzenleyin. `\input` ile eklenen dosyaları ayrı seçin.
+
+**Qwen (bu tarayıcıda)** altında yazım ve çeviri için varsayılan seçenek **Qwen3.5 2B**’dir (4 bit, yaklaşık 1,28 GB). İşlemciyle çalışır; yüklerken yaklaşık **4 GB boş RAM** bırakmanızı öneririz. CPU hızına göre uzun metinler birkaç dakika sürebilir. Bellek veya internet kotası kısıtlıysa daha hızlı ama daha çok hata yapabilen **Qwen2.5 0.5B**’yi (430 MB) seçin.
+
+**Modeli yükle** yalnız seçili modeli Hugging Face’ten indirir. İstek ve belgeler tarayıcıda kalır; Dizgi modeli ve yanıtları kalıcı olarak saklamaz. **Durdur** işlemi kesip modeli bellekten kaldırır. Model değiştirmek için **Modeli kapat**’ı kullanın. **Model oturumunu sil** ayrıca paneldeki metin ve yanıtı temizler. Tekrar yüklediğinizde model yeniden indirilir. Editör ve PDF için AI şart değildir.
+
+Her iki model de teknik terimlerde veya LaTeX komutlarında hata yapabilir. Uzun ya da teknik metinler için daha güçlü bir Foundry Local, Ollama, LM Studio veya Microsoft Foundry modeli seçebilirsiniz. Tarayıcı dışındaki bir sağlayıcıya eklenen proje kaynağı yalnız o istek için izin kutusunu işaretlerseniz gider. Görsel üretimi ayrı bir görsel modeli gerektirir. API anahtarları yalnız açık sekmede tutulur. Doğrudan bağlantı CORS nedeniyle çalışmıyorsa [kılavuzdaki](site/KULLANIM.html#ai) yerel köprü isteğe bağlıdır; Node.js 22+ gerektirir ve tarayıcı/kurum izinleri geçerlidir.
 
 ### Yayın ve kaynak kodu
 
@@ -50,7 +56,7 @@ Dizgi is a bilingual LaTeX editor with multi-file projects, dark and light theme
 |---|---|---|
 | Windows 10/11 x64 | Dizgi `.exe` and Microsoft Edge WebView2 Runtime | TeX, Node.js, an AI account, or internet to compile |
 | GitHub Pages / mobile | An up-to-date WebAssembly browser; internet to load the site and compiler assets | A LaTeX server, TeX/Node.js installation, a GitHub account for visitors, or an API key |
-| In-browser Qwen | An initial **430 MB** download, sufficient device memory, and a current browser with WASM SIMD | GPU, API key, Azure account, or local AI server |
+| In-browser Qwen | About **1.28 GB** or **430 MB** per load, depending on the model, and a current browser with WASM SIMD | GPU, API key, Azure account, or local AI server |
 | Other AI providers (optional) | The chosen model service; your own Azure deployment and API key only for Microsoft Foundry | A Dizgi account; Node.js for direct connections |
 | Build from source | Node.js 22+, npm, `curl`, `tar`; PowerShell, .NET Framework 4.x compiler, and WebView2 SDK for the Windows executable | A local TeX distribution or AI account |
 
@@ -64,9 +70,15 @@ Projects stay in the current browser profile. Export a project ZIP for backups o
 
 ### AI and privacy
 
-Select **Qwen (in this browser)** and click **Load model** to run Qwen2.5 0.5B Instruct for writing, proofreading, paraphrasing, and short translations. Hugging Face serves only the model download; your prompts and files stay on the device. Dizgi does not save model weights or answers to persistent storage. **Stop** interrupts the current operation, **Turn off model** releases it from memory, and **Clear model session** also clears the prompt and answer. Reloading an unloaded model downloads it again. Devices with little free memory may not be able to load Qwen. AI is not needed to edit or compile.
+The desktop editor and file tree stay usable while the **AI assistant** is open. On mobile, switching between **Source**, **PDF preview**, and **Assistant** does not cancel a request. Attach a file, editor selection, or line range in chat, and use the displayed reference to jump to those lines.
 
-Use your own Foundry Local, Ollama, LM Studio, or Microsoft Foundry deployment if preferred. Image generation needs an image-capable model. API keys stay in the open tab, and optional source sharing is off by default. If CORS prevents a direct API connection, the [user guide](site/GUIDE.html#ai) explains the optional Node.js 22+ loopback bridge; browser and organization network policies still apply.
+Choose **Translate LaTeX file**, confirm the `.tex` file or range and target language, then **Preview translation**. Requests such as “Translate all the Turkish text in main.tex to English” open this confirmation flow. Dizgi translates supported prose in sections without rewriting LaTeX commands, equations, labels, or citation keys. Review the preview before choosing **Apply translation**; changes to the source invalidate the preview. Select files included with `\input` separately.
+
+Under **Qwen (in this browser)**, **Qwen3.5 2B** (4-bit, about 1.28 GB) is the default for writing and translation. It runs on the CPU. We recommend about **4 GB of free RAM** when loading it. Long passages can take minutes, depending on CPU speed. If memory or bandwidth is limited, choose **Qwen2.5 0.5B** (430 MB), a faster but less accurate alternative.
+
+**Load model** downloads only the selected model from Hugging Face. Prompts and files stay in the browser. Dizgi does not persist model weights or answers. **Stop** interrupts work and unloads the model. Use **Turn off model** before switching models. **Clear model session** also clears the prompt and answer. Reloading an unloaded model downloads it again. AI is not needed to edit or compile.
+
+Both models can get technical terms or LaTeX commands wrong. For long or technical text, consider a stronger model in Foundry Local, Ollama, LM Studio, or Microsoft Foundry. Attached project source is sent outside the browser only when you check the consent box for that request. Image generation needs an image-capable model. API keys stay in the open tab. If CORS prevents a direct API connection, the [user guide](site/GUIDE.html#ai) explains the optional Node.js 22+ loopback bridge; browser and organization network policies still apply.
 
 ### Deploy and build
 

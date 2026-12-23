@@ -46,7 +46,7 @@
       <button id="theme" class="button icon-button" type="button" aria-label="Siyah temaya geç" title="Tema değiştir">
         <svg class="icon"><use href="#i-theme"/></svg>
       </button>
-      <button id="open-ai" class="button ai-button" type="button" aria-label="AI asistanı" data-en-label="AI assistant" hidden>
+      <button id="open-ai" class="button ai-button" type="button" aria-controls="ai-panel" aria-expanded="false" aria-label="AI asistanı" data-en-label="AI assistant" hidden>
         <svg class="icon"><use href="#i-spark"/></svg><span data-en="AI assistant">AI asistanı</span>
       </button>
       <button id="compile" class="button primary" type="button" title="Ctrl+Enter" hidden>
@@ -89,6 +89,7 @@
     <div id="mobile-views" class="mobile-views" role="group" aria-label="Çalışma alanı görünümü" data-en-label="Workspace view">
       <button id="mobile-source" class="button" type="button" aria-controls="source-pane" aria-pressed="true"><svg class="icon"><use href="#i-code"/></svg><span data-en="Source">Kaynak</span></button>
       <button id="mobile-pdf" class="button" type="button" aria-controls="pdf-pane" aria-pressed="false"><svg class="icon"><use href="#i-layers"/></svg><span data-en="PDF preview">PDF önizleme</span></button>
+      <button id="mobile-ai" class="button" type="button" aria-controls="ai-panel" aria-pressed="false" hidden><svg class="icon"><use href="#i-spark"/></svg><span data-en="Assistant">Asistan</span></button>
     </div>
     <div id="workspace-split" class="split" data-mobile-view="source">
       <section id="files-pane" class="pane files-pane" aria-labelledby="files-heading">
@@ -167,43 +168,20 @@
           </div>
         </div>
       </section>
-    </div>
-    <footer class="status-bar">
-      <span id="compile-status" class="status" role="status" data-state="idle">Derlemeye hazır</span>
-      <span id="draft-status" class="secondary-status" role="status">Taslak bu cihazda</span>
-      <span class="status-meta">pdfLaTeX · TeX Live 2026</span>
-      <a href="./KULLANIM.html" data-en-href="./GUIDE.html" data-en="Help and source" target="_blank" rel="noopener">Yardım ve kaynak</a>
-    </footer>
-    </div>
-  </main>
-
-  <dialog id="name-dialog" class="name-dialog" aria-labelledby="name-title">
-    <form id="name-form" class="name-form">
-      <h2 id="name-title"></h2>
-      <p id="name-context" class="hint"></p>
-      <label id="name-label" for="name-input"></label>
-      <input id="name-input" type="text" autocomplete="off" spellcheck="false" maxlength="90" autofocus required>
-      <p id="name-error" class="status" role="status" data-state="error" hidden></p>
-      <div class="home-actions">
-        <button id="name-cancel" class="button" type="button" data-en="Cancel">İptal</button>
-        <button id="name-submit" class="button primary" type="submit"></button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="ai-panel" class="assistant" aria-labelledby="ai-title">
-    <div class="assistant-inner">
+    <aside id="ai-panel" class="pane assistant" aria-labelledby="ai-title" hidden>
       <header class="assistant-header">
         <div class="assistant-heading"><span class="spark-tile"><svg class="icon"><use href="#i-spark"/></svg></span><div><p class="overline" data-en="WRITING AND IMAGES">YAZIM VE GÖRSEL</p><h2 id="ai-title" data-en="AI assistant">AI asistanı</h2></div></div>
         <button id="close-ai" class="button icon-button" type="button" aria-label="AI panelini kapat" data-en-label="Close AI panel"><svg class="icon"><use href="#i-close"/></svg></button>
       </header>
-      <form id="ai-form">
+      <div class="assistant-inner">
+      <form id="ai-form" novalidate>
         <label for="ai-task" data-en="Task">İşlem</label>
         <select id="ai-task">
           <option value="chat" data-en="Ask the assistant">Asistana sor</option>
           <option value="correct" data-en="Proofread">Metni düzelt</option>
           <option value="paraphrase" data-en="Paraphrase">Yeniden ifade et</option>
-          <option value="translate" data-en="Translate">Çevir</option>
+          <option value="translate" data-en="Translate text">Metni çevir</option>
+          <option value="translate-file" data-en="Translate LaTeX file">LaTeX dosyasını çevir</option>
           <option value="image" data-en="Generate an image">Görsel üret</option>
         </select>
         <label for="provider" data-en="Provider">Sağlayıcı</label>
@@ -235,8 +213,14 @@
           </div>
         </div>
         <div id="browser-model" class="browser-model" hidden>
-          <strong>Qwen2.5 0.5B Instruct</strong>
-          <p class="hint" data-en="Downloads about 430 MB when enabled. Use Wi-Fi if possible. No API key; prompts never leave this browser, and the model is not saved by Dizgi.">Etkinleştirildiğinde yaklaşık 430 MB indirir. Mümkünse Wi-Fi kullanın. API anahtarı gerekmez; istekler tarayıcı dışına çıkmaz, Dizgi modeli diske kaydetmez.</p>
+          <label for="qwen-model" data-en="In-browser model">Tarayıcıdaki model</label>
+          <select id="qwen-model" aria-describedby="qwen-hint" autocomplete="off">
+            <option value="qwen3.5-2b" data-en="Qwen3.5 2B · 1.28 GB">Qwen3.5 2B · 1,28 GB</option>
+            <option value="qwen2.5-0.5b">Qwen2.5 0.5B · 430 MB</option>
+          </select>
+          <p id="qwen-hint" class="hint" data-en="Choose 2B for quality (about 4 GB of free RAM recommended) or 0.5B for less memory. Load model downloads only your selection. Turn it off to switch.">Kalite için 2B (yaklaşık 4 GB boş RAM önerilir), bellek kısıtlıysa 0.5B seçin. Modeli yükle düğmesi yalnızca seçtiğiniz modeli indirir. Değiştirmek için önce modeli kapatın.</p>
+          <p class="hint" data-en="No GPU or API key needed. Prompts stay in your browser. Dizgi does not save the model.">GPU veya API anahtarı gerekmez. İstekler tarayıcıda kalır. Dizgi modeli kalıcı olarak kaydetmez.</p>
+          <p id="qwen-translation-hint" class="hint" data-en="Compare the preview with the original, especially for technical terms." hidden>Özellikle teknik terimler için önizlemeyi özgün metinle karşılaştırın.</p>
           <div class="model-actions">
             <button id="load-browser-model" class="button" type="button" data-en="Load model">Modeli yükle</button>
             <button id="unload-browser-model" class="button" type="button" data-en="Turn off model" hidden>Modeli kapat</button>
@@ -244,6 +228,10 @@
           </div>
         </div>
         <div id="translate-settings" hidden>
+          <div id="source-language-field" hidden>
+            <label for="source-language" data-en="Source language (optional)">Kaynak dil (isteğe bağlı)</label>
+            <input id="source-language" type="text" list="language-names" maxlength="64" autocomplete="off" placeholder="Otomatik" data-en-placeholder="Automatic">
+          </div>
           <label for="target-language" data-en="Translate into">Hedef dil</label>
           <input id="target-language" type="text" list="language-names" maxlength="64" autocomplete="off" placeholder="Örn. İngilizce, Almanca" data-en-placeholder="E.g. Turkish, German">
           <datalist id="language-names">
@@ -255,10 +243,36 @@
           <select id="image-size"><option value="512x512">512 × 512</option><option value="1024x1024" selected>1024 × 1024</option><option value="1536x1024">1536 × 1024</option><option value="1024x1536">1024 × 1536</option></select>
           <p class="hint" data-en="Requires an image generation model. You can choose a different provider from your text model.">Görsel üretim modeli gerekir. Metin modelinden farklı bir sağlayıcı seçebilirsiniz.</p>
         </div>
-        <label id="prompt-label" for="prompt">Ne yapmak istiyorsunuz?</label>
-        <textarea id="prompt" rows="4" maxlength="6000" placeholder="Örn. Bu belge için bir özet şablonu yaz." required></textarea>
-        <label id="source-option" class="check"><input id="include-source" type="checkbox"><span id="source-share-label">Etkin dosyanın kaynağını da seçilen sağlayıcıya gönder</span></label>
+        <div id="prompt-field">
+          <label id="prompt-label" for="prompt">Ne yapmak istiyorsunuz?</label>
+          <textarea id="prompt" rows="4" maxlength="6000" placeholder="Örn. Bu belge için bir özet şablonu yaz." required></textarea>
+        </div>
+        <button id="translate-file" class="button use-selection" type="button" data-en="Translate a LaTeX file">LaTeX dosyası çevir</button>
         <button id="use-selection" class="button use-selection" type="button" data-en="Use the editor selection" hidden>Editör seçimini al</button>
+        <fieldset id="source-settings" class="assistant-source">
+          <legend data-en="Project source">Proje kaynağı</legend>
+          <label for="source-scope" data-en="Include">Dahil et</label>
+          <select id="source-scope">
+            <option value="none" data-en="No project source">Proje kaynağı yok</option>
+            <option value="file" data-en="Whole file">Tüm dosya</option>
+            <option value="selection" data-en="Editor selection">Editör seçimi</option>
+            <option value="lines" data-en="Line range">Satır aralığı</option>
+          </select>
+          <div id="source-file-field" hidden>
+            <label for="source-file" data-en="Source file">Kaynak dosya</label>
+            <select id="source-file"></select>
+          </div>
+          <div id="source-line-fields" class="source-lines" hidden>
+            <div><label for="source-first" data-en="First line">İlk satır</label><input id="source-first" type="number" min="1" step="1"></div>
+            <div><label for="source-last" data-en="Last line">Son satır</label><input id="source-last" type="number" min="1" step="1"></div>
+          </div>
+          <p id="translation-hint" class="hint" data-en="Only supported prose is translated. Check the preview before applying; commands, equations, comments and citation keys stay in the file." hidden>Yalnız desteklenen düz metin çevrilir. Uygulamadan önce önizlemeyi kontrol edin; komutlar, denklemler, yorumlar ve atıf anahtarları dosyada kalır.</p>
+        </fieldset>
+        <div id="source-reference" class="source-reference" hidden>
+          <p id="source-description" class="hint"></p>
+          <button id="jump-source" class="button use-selection" type="button" data-en="Go to source" hidden>Kaynağa git</button>
+        </div>
+        <label id="source-option" class="check" hidden><input id="include-source" type="checkbox"><span data-en="Allow the source shown above to be sent to this provider for this request.">Bu istek için yukarıdaki kaynağın seçili sağlayıcıya gönderilmesine izin veriyorum.</span></label>
         <p id="ai-privacy-hint" class="hint">Sadece gönderdiğiniz içerik sağlayıcıya iletilir. AI yanıtı belgeye kendiliğinden eklenmez.</p>
         <div class="model-actions">
           <button id="send-ai" class="button primary" type="submit"><svg class="icon"><use href="#i-spark"/></svg><span id="send-label">Gönder</span></button>
@@ -268,16 +282,45 @@
       </form>
       <p id="ai-status" class="status ai-status" role="status" data-state="idle">Bir sağlayıcı seçin.</p>
       <section class="ai-result" id="ai-result" hidden>
-        <h3 data-en="Model response">Model yanıtı</h3>
+        <h3 id="reply-heading" data-en="Model response">Model yanıtı</h3>
+        <button id="jump-result-source" class="button source-link" type="button" hidden></button>
+        <p id="translation-summary" class="hint" hidden></p>
+        <details id="translation-original" hidden>
+          <summary data-en="View original">Özgün metni göster</summary>
+          <pre id="original-source" tabindex="0"></pre>
+        </details>
         <pre id="reply" tabindex="0"></pre>
-        <button id="apply-ai" class="button" type="button" data-en="Insert at cursor">İmleç konumuna ekle</button>
+        <button id="apply-ai" class="button" type="button">İmleç konumuna ekle</button>
       </section>
       <section id="image-result" class="ai-result" hidden>
         <h3 data-en="Generated image">Üretilen görsel</h3>
         <img id="image-preview" alt="AI tarafından üretilen görsel" data-en-alt="AI-generated image">
         <button id="download-image" class="button" type="button" data-en="Download image">Görseli indir</button>
       </section>
+      </div>
+    </aside>
     </div>
+    <footer class="status-bar">
+      <span id="compile-status" class="status" role="status" data-state="idle">Derlemeye hazır</span>
+      <span id="draft-status" class="secondary-status" role="status">Taslak bu cihazda</span>
+      <span class="status-meta">pdfLaTeX · TeX Live 2026</span>
+      <a href="./KULLANIM.html" data-en-href="./GUIDE.html" data-en="Help and source" target="_blank" rel="noopener">Yardım ve kaynak</a>
+    </footer>
+    </div>
+  </main>
+
+  <dialog id="name-dialog" class="name-dialog" aria-labelledby="name-title">
+    <form id="name-form" class="name-form">
+      <h2 id="name-title"></h2>
+      <p id="name-context" class="hint"></p>
+      <label id="name-label" for="name-input"></label>
+      <input id="name-input" type="text" autocomplete="off" spellcheck="false" maxlength="90" autofocus required>
+      <p id="name-error" class="status" role="status" data-state="error" hidden></p>
+      <div class="home-actions">
+        <button id="name-cancel" class="button" type="button" data-en="Cancel">İptal</button>
+        <button id="name-submit" class="button primary" type="submit"></button>
+      </div>
+    </form>
   </dialog>
   <noscript>Dizgi'yi kullanmak için JavaScript'i etkinleştirin.</noscript>
   <script type="module" src="./app.js"></script>

@@ -135,7 +135,11 @@ export function createBridge({ origins, upstreams, cloudImageUrl, fetchUpstream 
       const result = await boundedJson(upstream.body, image ? MAX_IMAGE_JSON : maxResponse);
       if (image) send(response, 200, { data: [{ b64_json: imageData(result).base64 }] });
       else if (action === 'models') send(response, 200, { data: modelIds(result).map(id => ({ id })) });
-      else send(response, 200, { choices: [{ message: { content: replyText(result) } }] });
+      else {
+        const reason = result?.choices?.[0]?.finish_reason;
+        const incomplete = ['length', 'content_filter'].includes(reason) ? { finish_reason: reason } : {};
+        send(response, 200, { choices: [{ message: { content: replyText(result) }, ...incomplete }] });
+      }
     } catch {
       send(response, abort.signal.aborted ? 504 : 502, {
         error: abort.signal.aborted ? 'AI sunucusu zamanında yanıt vermedi.' : 'Yapılandırılan AI sunucusundan geçerli yanıt alınamadı.',
